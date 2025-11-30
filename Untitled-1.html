@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research Hub</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    .main-container {
+      width: 100%;
+      min-height: 100%;
+      padding: 3rem 2rem;
+    }
+    
+    .content-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    
+    h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 1rem 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .welcome-text {
+      font-size: 1.25rem;
+      color: rgba(255, 255, 255, 0.95);
+      margin: 0;
+    }
+    
+    .add-project-section {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1a202c;
+      margin: 0 0 1.5rem 0;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    
+    .form-field {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .form-field.full-width {
+      grid-column: 1 / -1;
+    }
+    
+    label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #4a5568;
+      margin-bottom: 0.5rem;
+    }
+    
+    input, select, textarea {
+      padding: 0.75rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    
+    .submit-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #ffffff;
+      border: none;
+      padding: 0.875rem 2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    
+    .submit-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .submit-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .projects-section {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .projects-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    
+    .filter-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .filter-button {
+      padding: 0.5rem 1rem;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #4a5568;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .filter-button:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+    
+    .filter-button.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .project-card {
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .project-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .project-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+    
+    .project-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1a202c;
+      margin: 0 0 0.5rem 0;
+    }
+    
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .status-badge.planning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .status-badge.active {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .status-badge.completed {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    
+    .project-meta {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+      color: #718096;
+    }
+    
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    
+    .project-description {
+      color: #4a5568;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    
+    .project-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .action-button {
+      flex: 1;
+      padding: 0.5rem;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .action-button.delete {
+      color: #e53e3e;
+      border-color: #feb2b2;
+    }
+    
+    .action-button.delete:hover {
+      background: #fff5f5;
+      border-color: #e53e3e;
+    }
+    
+    .action-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #718096;
+    }
+    
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+    
+    .empty-state-text {
+      font-size: 1.125rem;
+      margin: 0;
+    }
+    
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #ffffff;
+      animation: spin 0.6s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #1a202c;
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 1000;
+    }
+    
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    
+    @media (max-width: 768px) {
+      .main-container {
+        padding: 2rem 1rem;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .projects-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+      }
+      
+      .filter-buttons {
+        justify-content: center;
+      }
+      
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="main-container">
+   <div class="content-wrapper">
+    <header>
+     <h1 id="platform-title">Research Hub</h1>
+     <p class="welcome-text" id="welcome-message">Welcome to our collaborative research platform</p>
+    </header>
+    <section class="add-project-section">
+     <h2 class="section-title">Add New Research Project</h2>
+     <form id="project-form">
+      <div class="form-grid">
+       <div class="form-field"><label for="project-title">Project Title</label> <input type="text" id="project-title" required placeholder="Enter project title">
+       </div>
+       <div class="form-field"><label for="project-author">Lead Researcher</label> <input type="text" id="project-author" required placeholder="Your name">
+       </div>
+       <div class="form-field"><label for="project-field">Research Field</label> <select id="project-field" required> <option value="">Select a field</option> <option value="Biology">Biology</option> <option value="Chemistry">Chemistry</option> <option value="Physics">Physics</option> <option value="Computer Science">Computer Science</option> <option value="Mathematics">Mathematics</option> <option value="Psychology">Psychology</option> <option value="Sociology">Sociology</option> <option value="Economics">Economics</option> <option value="Medicine">Medicine</option> <option value="Engineering">Engineering</option> </select>
+       </div>
+       <div class="form-field"><label for="project-status">Project Status</label> <select id="project-status" required> <option value="planning">Planning</option> <option value="active">Active Research</option> <option value="completed">Completed</option> </select>
+       </div>
+       <div class="form-field full-width"><label for="project-description">Project Description</label> <textarea id="project-description" required placeholder="Describe your research project, objectives, and collaboration opportunities"></textarea>
+       </div>
+      </div><button type="submit" class="submit-button" id="submit-button"> <span id="submit-text">Add Research Project</span> </button>
+     </form>
+    </section>
+    <section class="projects-section">
+     <div class="projects-header">
+      <h2 class="section-title">Active Projects</h2>
+      <div class="filter-buttons"><button class="filter-button active" data-filter="all">All</button> <button class="filter-button" data-filter="planning">Planning</button> <button class="filter-button" data-filter="active">Active</button> <button class="filter-button" data-filter="completed">Completed</button>
+      </div>
+     </div>
+     <div id="projects-grid" class="projects-grid">
+      <div class="empty-state">
+       <div class="empty-state-icon">
+        🔬
+       </div>
+       <p class="empty-state-text">No research projects yet. Add your first project above!</p>
+      </div>
+     </div>
+    </section>
+   </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script>
+    const defaultConfig = {
+      platform_title: "Research Hub",
+      welcome_message: "Welcome to our collaborative research platform",
+      add_button_text: "Add Research Project",
+      background_color: "#667eea",
+      card_background: "#ffffff",
+      text_color: "#1a202c",
+      accent_color: "#667eea",
+      button_color: "#667eea",
+      font_family: "Inter",
+      font_size: 16
+    };
+
+    let allProjects = [];
+    let currentFilter = 'all';
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allProjects = data;
+        renderProjects();
+      }
+    };
+
+    async function onConfigChange(config) {
+      const platformTitle = document.getElementById('platform-title');
+      const welcomeMessage = document.getElementById('welcome-message');
+      const submitText = document.getElementById('submit-text');
+      
+      if (platformTitle) {
+        platformTitle.textContent = config.platform_title || defaultConfig.platform_title;
+      }
+      if (welcomeMessage) {
+        welcomeMessage.textContent = config.welcome_message || defaultConfig.welcome_message;
+      }
+      if (submitText) {
+        submitText.textContent = config.add_button_text || defaultConfig.add_button_text;
+      }
+
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const cardBackground = config.card_background || defaultConfig.card_background;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+      const buttonColor = config.button_color || defaultConfig.button_color;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontSize = config.font_size || defaultConfig.font_size;
+
+      document.body.style.background = linear-gradient(135deg, ${backgroundColor} 0%, ${backgroundColor} 100%);
+      document.body.style.color = textColor;
+      document.body.style.fontFamily = ${customFont}, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      document.body.style.fontSize = ${baseFontSize}px;
+
+      const h1Elements = document.querySelectorAll('h1');
+      h1Elements.forEach(el => {
+        el.style.fontSize = ${baseFontSize * 2}px;
+        el.style.fontFamily = ${customFont}, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      });
+
+      const h2Elements = document.querySelectorAll('h2, .section-title');
+      h2Elements.forEach(el => {
+        el.style.fontSize = ${baseFontSize * 1.5}px;
+        el.style.fontFamily = ${customFont}, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      });
+
+      const cards = document.querySelectorAll('.add-project-section, .projects-section, .project-card');
+      cards.forEach(card => {
+        card.style.backgroundColor = cardBackground;
+      });
+
+      const submitButton = document.querySelector('.submit-button');
+      if (submitButton) {
+        submitButton.style.background = linear-gradient(135deg, ${buttonColor} 0%, ${buttonColor} 100%);
+      }
+
+      const activeFilterButtons = document.querySelectorAll('.filter-button.active');
+      activeFilterButtons.forEach(btn => {
+        btn.style.background = linear-gradient(135deg, ${accentColor} 0%, ${accentColor} 100%);
+      });
+    }
+
+    async function initializeApp() {
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.card_background || defaultConfig.card_background,
+                set: (value) => {
+                  config.card_background = value;
+                  window.elementSdk.setConfig({ card_background: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.accent_color || defaultConfig.accent_color,
+                set: (value) => {
+                  config.accent_color = value;
+                  window.elementSdk.setConfig({ accent_color: value });
+                }
+              },
+              {
+                get: () => config.button_color || defaultConfig.button_color,
+                set: (value) => {
+                  config.button_color = value;
+                  window.elementSdk.setConfig({ button_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["platform_title", config.platform_title || defaultConfig.platform_title],
+            ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+            ["add_button_text", config.add_button_text || defaultConfig.add_button_text]
+          ])
+        });
+      }
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          showToast('Failed to initialize data storage');
+        }
+      }
+
+      setupEventListeners();
+    }
+
+    function setupEventListeners() {
+      const form = document.getElementById('project-form');
+      form.addEventListener('submit', handleFormSubmit);
+
+      const filterButtons = document.querySelectorAll('.filter-button');
+      filterButtons.forEach(button => {
+        button.addEventListener('click', handleFilterClick);
+      });
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      if (allProjects.length >= 999) {
+        showToast('Maximum limit of 999 projects reached. Please delete some projects first.');
+        return;
+      }
+
+      const submitButton = document.getElementById('submit-button');
+      const submitText = document.getElementById('submit-text');
+      
+      submitButton.disabled = true;
+      submitText.innerHTML = '<span class="loading-spinner"></span>';
+
+      const formData = {
+        id: Date.now().toString(),
+        title: document.getElementById('project-title').value,
+        author: document.getElementById('project-author').value,
+        field: document.getElementById('project-field').value,
+        description: document.getElementById('project-description').value,
+        status: document.getElementById('project-status').value,
+        createdAt: new Date().toISOString()
+      };
+
+      const result = await window.dataSdk.create(formData);
+
+      if (result.isOk) {
+        document.getElementById('project-form').reset();
+        showToast('Project added successfully!');
+      } else {
+        showToast('Failed to add project. Please try again.');
+      }
+
+      submitButton.disabled = false;
+      submitText.textContent = window.elementSdk?.config?.add_button_text || defaultConfig.add_button_text;
+    }
+
+    function handleFilterClick(e) {
+      const filterButtons = document.querySelectorAll('.filter-button');
+      filterButtons.forEach(btn => btn.classList.remove('active'));
+      e.target.classList.add('active');
+      
+      currentFilter = e.target.dataset.filter;
+      renderProjects();
+    }
+
+    function renderProjects() {
+      const projectsGrid = document.getElementById('projects-grid');
+      
+      let filteredProjects = allProjects;
+      if (currentFilter !== 'all') {
+        filteredProjects = allProjects.filter(p => p.status === currentFilter);
+      }
+
+      if (filteredProjects.length === 0) {
+        projectsGrid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🔬</div>
+            <p class="empty-state-text">
+              ${currentFilter === 'all' 
+                ? 'No research projects yet. Add your first project above!' 
+                : No ${currentFilter} projects found.}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      projectsGrid.innerHTML = filteredProjects.map(project => `
+        <div class="project-card" data-id="${project.id}">
+          <div class="project-header">
+            <div>
+              <h3 class="project-title">${project.title}</h3>
+              <div class="project-meta">
+                <div class="meta-item">
+                  <span>👤</span>
+                  <span>${project.author}</span>
+                </div>
+                <div class="meta-item">
+                  <span>📚</span>
+                  <span>${project.field}</span>
+                </div>
+              </div>
+            </div>
+            <span class="status-badge ${project.status}">${project.status}</span>
+          </div>
+          <p class="project-description">${project.description}</p>
+          <div class="project-actions">
+            <button class="action-button delete" onclick="deleteProject('${project.id}')">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function deleteProject(id) {
+      const project = allProjects.find(p => p.id === id);
+      if (!project) return;
+
+      const card = document.querySelector([data-id="${id}"]);
+      const deleteButton = card.querySelector('.action-button.delete');
+      
+      deleteButton.disabled = true;
+      deleteButton.textContent = 'Deleting...';
+
+      const result = await window.dataSdk.delete(project);
+
+      if (result.isOk) {
+        showToast('Project deleted successfully');
+      } else {
+        showToast('Failed to delete project');
+        deleteButton.disabled = false;
+        deleteButton.textContent = 'Delete';
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a62bde950bd5403',t:'MTc2NDQyNTk4NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
